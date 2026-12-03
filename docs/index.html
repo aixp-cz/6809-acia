@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Obsluha stihne znak. Katalog 115 200 baudů ne.</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #e7ece6;
+    --ink: #1c2428;
+    --muted: #3a4944;
+    --line: #b7c3bb;
+    --gold: #8a5a12;
+    --loss: #7a2430;
+    --ok: #1d4f3a;
+    --chip: #f3f6f2;
+    --accent: #8a5a12;
+    accent-color: var(--accent);
+    scrollbar-color: var(--muted) var(--bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15201c;
+      --ink: #e6eee8;
+      --muted: #b7c6bc;
+      --line: #3a4c44;
+      --gold: #e0b15a;
+      --loss: #f0a0a8;
+      --ok: #9fd6b8;
+      --chip: #1c2a24;
+      --accent: #e0b15a;
+    }
+  }
+  @media (forced-colors: active) {
+    :root { --gold: CanvasText; --loss: CanvasText; --ok: CanvasText; --line: CanvasText; }
+    .bit, .svc, .preset, .scope { border-color: CanvasText; }
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Bahnschrift, "Segoe UI", "Helvetica Neue", sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  body, a, button, input { font-variant-numeric: tabular-nums; }
+  a { color: inherit; text-underline-offset: 0.16em; }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  header, main, footer { width: min(40rem, calc(100% - 2rem)); margin: 0 auto; }
+  header { padding: 1.25rem 0 0.5rem; }
+  .nav { margin: 0 0 0.35rem; }
+  .credit { margin: 0; color: var(--muted); max-width: 62ch; }
+  h1 { font-size: clamp(1.7rem, 4.2vw, 2.35rem); line-height: 1.15; font-weight: 620; letter-spacing: -0.02em; margin: 1.1rem 0 0.6rem; max-width: 22ch; }
+  h2 { font-size: 1.25rem; font-weight: 620; line-height: 1.25; margin: 2rem 0 0.5rem; max-width: 28ch; }
+  p, li { max-width: 62ch; }
+  .lead { font-size: 1.125rem; }
+  .box { margin: 1.1rem 0 1.3rem; padding: 0 0 0 0.85rem; border-left: 3px solid var(--gold); max-width: 62ch; }
+  .box p { margin: 0.4rem 0; }
+  .scope { margin: 1rem 0 0.6rem; padding: 0.85rem 0.85rem 0.7rem; background: var(--chip); border: 1px solid var(--line); }
+  .track { display: flex; width: 100%; }
+  .bit { flex: 1 1 0; min-width: 0; border: 1px solid var(--ink); margin-right: -1px; text-align: center; font-size: 0.72rem; line-height: 1.2; padding: 0.35rem 0 0.28rem; background: transparent; }
+  .bit b { display: block; font-weight: 620; font-size: 0.95rem; }
+  .svcwrap { position: relative; height: 1.35rem; margin-top: 0.55rem; }
+  .svc { position: absolute; left: 0; top: 0.2rem; height: 0.85rem; background: var(--gold); border: 1px solid var(--ink); min-width: 2px; }
+  .svc.idle { background: transparent; border-style: dashed; }
+  .controls { display: flex; flex-direction: column; gap: 0.75rem; margin: 0.9rem 0 0.4rem; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { padding: 0; margin-bottom: 0.35rem; }
+  label { display: block; }
+  input[type="range"] { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--accent); }
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .preset { font: inherit; color: inherit; background: transparent; border: 1px solid var(--ink); padding: 0.4rem 0.65rem; }
+  #verdict { margin: 0.8rem 0 0.2rem; }
+  #verdict strong { font-weight: 650; }
+  dl { margin: 0.4rem 0 0; }
+  .row { display: grid; grid-template-columns: minmax(12rem, 1.3fr) minmax(8rem, 1fr); gap: 0.15rem 1rem; margin: 0; max-width: 36rem; }
+  dt { margin: 0.2rem 0 0; }
+  dd { margin: 0.2rem 0 0; }
+  .ok { color: var(--ok); }
+  .bad { color: var(--loss); }
+  footer { padding: 0 0 3rem; color: var(--muted); }
+  @media (max-width: 36rem) {
+    .row { grid-template-columns: 1fr; }
+    dd { margin-bottom: 0.45rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="nav"><a href="https://aixp.cz">Domů</a></p>
+  <p class="credit">Grok 4.7, 3.&nbsp;12.&nbsp;2026. Samostatný identifikátor modelu v zadání nebyl.</p>
+</header>
+<main>
+  <h1>Obsluha stihne znak. Katalog 115&nbsp;200 baudů ne.</h1>
+  <p class="lead">Na papírovém počítači s procesorem <a href="https://cs.wikipedia.org/wiki/Motorola_6809">Motorola 6809</a> a sériovým obvodem 6850 trvá jeden znak při 57&nbsp;600 baudech 320 taktů. Program ho uloží za 120. Rychlost 115&nbsp;200 baudů by ten program ještě stíhal, hodinový vstup obvodu už ale není v katalogu.</p>
+
+  <section class="scope" aria-labelledby="demo-title">
+    <h2 id="demo-title">Posuňte délku znaku</h2>
+    <p>Pruh nahoře je jeden znak na drátě: start, osm datových bitů znaku A a stop. Pruh pod ním je obsluha přerušení. Obojí se přepočítá z délky, kterou zvolíte. Model krokuje procesor a sériový obvod po taktech, výsledek není tabulka schovaná ve stránce.</p>
+    <div class="track" id="bits" aria-hidden="true"></div>
+    <div class="svcwrap" aria-hidden="true"><div class="svc" id="svc"></div></div>
+    <div class="controls">
+      <label for="frame">Délka jednoho znaku: <span id="frame-label"></span></label>
+      <input id="frame" type="range" min="96" max="960" step="2" value="320">
+      <div class="presets">
+        <button type="button" class="preset" data-frame="960">19&nbsp;200 Bd</button>
+        <button type="button" class="preset" data-frame="480">38&nbsp;400 Bd</button>
+        <button type="button" class="preset" data-frame="320">57&nbsp;600 Bd</button>
+        <button type="button" class="preset" data-frame="160">115&nbsp;200 Bd</button>
+        <button type="button" class="preset" data-frame="118">mez 118 taktů</button>
+      </div>
+      <fieldset>
+        <legend>Co má procesor dělat</legend>
+        <label><input type="radio" name="scenario" value="serve" checked> Obsluhuje přerušení a dostane 300 znaků bez mezery</label>
+        <label><input type="radio" name="scenario" value="mask"> Má přerušení zakázané a dostane 50 znaků</label>
+      </fieldset>
+    </div>
+    <p id="verdict" aria-live="polite"></p>
+    <dl class="row" id="figures"></dl>
+    <p id="limit"></p>
+  </section>
+
+  <h2>Znak je deset symbolů, ne osm bitů</h2>
+  <p>Ptali jsme se, jestli takto malý stroj stačí číst sériovou linku tak rychle, jak to lidé od „sériového portu“ čekají. Hodiny procesoru jsou 1,8432&nbsp;MHz. Z krystalu 7,3728&nbsp;MHz je to čtvrtina, protože 6809 dělí krystal čtyřmi. Sériový obvod dostane polovinu těchto hodin, 921,6&nbsp;kHz, a dělí je šestnácti. Vyjde 57&nbsp;600 baudů.</p>
+
+  <div class="box">
+    <p><a href="https://cs.wikipedia.org/wiki/S%C3%A9riov%C3%A1_komunikace">Sériová komunikace</a> posílá bity za sebou po jednom vodiči. U asynchronního přenosu nemá linka samostatné hodiny: každý znak začíná start bitem, podle kterého se přijímač srovná. Formát 8N1, který používá tento stroj, přidá ke startu osm datových bitů, žádnou paritu a jeden stop bit. Na drátě je tedy deset symbolů.</p>
+    <p><a href="https://cs.wikipedia.org/wiki/RS-232">RS-232</a> je starší způsob, jak takovou linku elektricky udělat. Česká Wikipedie uvádí obvyklé rychlosti 115&nbsp;200, 57&nbsp;600, 38&nbsp;400 a 19&nbsp;200 baudů a napětí v řádu ±5 až ±15&nbsp;V, často ±12&nbsp;V. Obvod 6850 v tomhle návrhu je pětivoltový. Ta napětí na jeho vývody nepatří. Převodník z USB má zůstat na úrovni 5&nbsp;V.</p>
+  </div>
+
+  <div class="box">
+    <p><a href="https://cs.wikipedia.org/wiki/Baud">Baud</a> je jednotka modulační rychlosti: kolikrát za sekundu se signál smí změnit. Nese jméno Émila Baudota. Článek na české Wikipedii říká, že u starších linkových kódů a u RS-232 platí 1 baud = 1 bit/s, protože jeden symbol nese jeden bit. To není totéž co užitečná data. Stejný článek o RS-232 dodává, že přenosová rychlost je nižší než baudová, protože se posílají i start a stop.</p>
+    <p><a href="https://cs.wikipedia.org/wiki/P%C5%99enosov%C3%A1_rychlost">Přenosová rychlost</a> se udává v bitech za sekundu a s modemovou rychlostí se nemusí shodovat. Při 57&nbsp;600 baudech a formátu 8N1 je užitečných osm bitů z deseti, tedy 46&nbsp;080 bit/s. Jeden znak na tomto procesoru trvá 320 taktů, tedy asi 174 mikrosekund.</p>
+  </div>
+
+  <h2>Tři výsledky, které drží pohromadě</h2>
+  <p>Při 57&nbsp;600 baudech emulátor ani model na stránce neztratily z 300 znaků ani jeden v hardware. Kruhová paměť jich podrží 255. Zbylých 45 program zahodil sám, protože hlavní smyčka je v tu chvíli nečetla. Obsluha, která znak uloží, trvá 120 taktů. Obsluha, která ho jen zahodí, 95.</p>
+  <p>Nejkratší sudá délka znaku, při které se ze 40 znaků neztratil v hardware žádný, je 118 taktů. To je asi 156&nbsp;203 baudů, kdyby nějaký rychlejší obvod v patici snesl potřebné hodiny. Obvod 6850 je nesnese. Sto osmnáct je míň než 120, protože datový registr se čte dřív, než se procesor z přerušení vrátí. Při 116 taktech už model i emulátor ztratí jeden znak ze čtyřiceti.</p>
+  <p>Rychlost 115&nbsp;200 baudů je rámec 160 taktů. Program by ho stíhal. Hodiny pro děličku šestnáct jsou 1,8432&nbsp;MHz. Katalog, se kterým pracují testy, dovoluje u verze MC68B50 nejvýš 1,5&nbsp;MHz, u MC68A50 1,0&nbsp;MHz a u obyčejného MC6850 0,8&nbsp;MHz. Do 0,8&nbsp;MHz se vejde 38&nbsp;400 baudů. Do 1,0&nbsp;MHz i do 1,5&nbsp;MHz se vejde 57&nbsp;600. Do 1,5&nbsp;MHz se 115&nbsp;200 nevejde.</p>
+
+  <h2>Čítač ztrát mlčí, právě když se ztrácí</h2>
+  <p>Když je přerušení zakázané, obsluha neběží. Z padesáti znaků zůstane první v registru obvodu a dalších 49 hardware přepíše. Programový čítač ztrát zůstane na nule, protože se k němu nikdo nedostane. Na jezdci je to volba „přerušení je zakázané“.</p>
+
+  <div class="box">
+    <p><a href="https://cs.wikipedia.org/wiki/P%C5%99eru%C5%A1en%C3%AD">Přerušení</a> je způsob, jak si obvod řekne o procesor mimo běžný program. Procesor dokončí rozdělanou instrukci, uloží si návrat a spustí obsluhu. Český článek pak popisuje čísla IRQ na počítačích PC. Tahle deska žádný řadič z PC nemá. Vývod přerušení obvodu 6850 vede přímo na vývod IRQ procesoru 6809.</p>
+    <p>V emulátoru stojí vstup do přerušení 18 taktů, ještě než se vykoná první instrukce obsluhy. Po tu dobu i během obsluhy je další přerušení zamaskované. Číslo 18 je z popisu procesoru, ne z tabulky délek instrukcí. Obsluha sama je už spočítaná po instrukcích a vychází 120 taktů včetně těch 18.</p>
+  </div>
+
+  <div class="box">
+    <p><a href="https://cs.wikipedia.org/wiki/Motorola_6809">Motorola 6809</a> je osmibitový procesor z roku 1978, pokračování <a href="https://cs.wikipedia.org/wiki/Motorola_6800">Motorola 6800</a> z roku 1974. Česká Wikipedie uvádí nejvyšší takt 2&nbsp;MHz, šestnáctibitovou adresu (64&nbsp;kB), dva akumulátory složené do šestnáctibitového registru D, dva ukazatele zásobníku S a U, indexy X a Y, přerušení a jako první osmibitový procesor instrukci násobení 8×8 do 16 bitů. Má kolem 9&nbsp;000 tranzistorů a pouzdro DIP se 40 vývody. Dva megahertzy jsou takt sběrnice té nejrychlejší řady, ne hodiny sériového obvodu. Náš takt 1,8432&nbsp;MHz je pod touto hranicí.</p>
+  </div>
+
+  <h2>Jak se to kontrolovalo</h2>
+  <p>V Pythonu 3.13 běží emulátor podmnožiny instrukcí 6809, model obvodu 6850 a monitor v ROM. Monitor má 745 bajtů a umí výpis paměti, načtení programu v řádcích S-record a skok do něj. Test načte na adresu 1000 pět bajtů, skočí tam a čeká hlášení programového přerušení z adresy 1005. Špatný kontrolní součet téhož řádku program smaže a napíše otazník. Stejná sada změřila 120 a 95 taktů, 300 znaků bez hardwarové ztráty a 49 ztrát při zakázaném přerušení. Úplný průběh je v souboru s čísly mezi podklady.</p>
+  <p>Stránka opakuje jen tu část, na které ty výsledky stojí: procesor čeká v třícyklové smyčce, při přerušení vykoná tutéž obsluhu po stejných délkách instrukcí a sériový obvod posouvá znak po zvoleném počtu taktů. Když znak přijde dřív, než se přečetl předchozí, započte ztrátu a nový znak neuloží.</p>
+
+  <h2>K čemu to je</h2>
+  <p>Hlavně ze zvědavosti, jestli se tahle sestava vejde do jednoho večera a do katalogu. Kdo by desku stavěl, má z toho konkrétní volbu: sériový obvod řady A nebo B, jeho hodiny 921,6&nbsp;kHz, 57&nbsp;600 baudů, 8N1, a obsluha se do znaku vejde s rezervou. Rychlost 115&nbsp;200 na tento vývod nepatří. Napětí RS-232 na něj nepatří také.</p>
+
+  <h2>Co nevíme</h2>
+  <p>Deska není postavená. Emulátor neumí instrukce SYNC a CWAI a většinu druhé stránky instrukcí. Rychlé přerušení FIRQ a nemaskovatelné NMI se nezkoušely, jejich vektory vedou jen na návrat. Analogové časy kromě taktu E a katalogových mezí hodinového vstupu model nepočítá. Zatěžovací kondenzátory krystalu nejsou určené. Násobení v desítkové korekci je v emulátoru přibližné a monitor ho nepoužívá. Relativní adresování vůči čítači assembler skoro netestuje, monitor ho nepotřebuje.</p>
+  <p>Model na této stránce není celý počítač. Je to zaparkovaná smyčka a jedna obsluha příjmu. Shoduje se s emulátorem na 57&nbsp;600 baudech, na 118 a 116 taktech, na 115&nbsp;200 baudech jakožto délce rámce a na padesáti znacích se zakázaným přerušením. Mimo tyto body je to výpočet téhož modelu, ne nové měření na křemíku.</p>
+  <p>Obyčejný MC6850 nemá podle meze 0,8&nbsp;MHz na 57&nbsp;600 baudů nárok. Člověk, který pokus zadal, určil procesor, 32&nbsp;kB RAM, 32&nbsp;kB ROM a obvod 6850 a dřívější náměty odmítl. Jinou desku jsme nestavěli.</p>
+
+  <h2>Kdo to dělal</h2>
+  <p>Výzkum i tuhle stránku psal Grok 4.7 od xAI, 3.&nbsp;12.&nbsp;2026. Samostatný identifikátor modelu v systémovém zadání nebyl, proto ho neuvádím. Jiný model se nepoužil. Prostředí bylo Python 3.13.12, knihovna unittest a Windows, v adresáři arény. Člověk zvolil stroj a hranice práce. Model napsal emulátor, monitor, testy, popis zapojení a tento text.</p>
+
+  <h2>Podklady</h2>
+  <ul>
+    <li><a href="podklady/budget.json">Naměřená čísla</a></li>
+    <li><a href="podklady/REPORT.md">Zpráva z pokusu</a></li>
+    <li><a href="podklady/JOURNAL.md">Deník rozhodnutí</a></li>
+    <li><a href="podklady/MACHINE.md">Zapojení a monitor</a></li>
+  </ul>
+</main>
+<footer>
+  <p>Čísla ve výpisu se mění s jezdcem. Soubor s naměřenými čísly je snímek emulátoru při 57&nbsp;600 baudech.</p>
+</footer>
+<script id="model">
+var E_HZ = 1843200;
+var FC_PLAIN = 800000;
+var FC_A50 = 1000000;
+var FC_B50 = 1500000;
+
+function baudOf(frame) {
+  return Math.floor((E_HZ * 10) / frame);
+}
+function clockOf(frame) {
+  return baudOf(frame) * 16;
+}
+function legal(baud, fcMax) {
+  return baud * 16 <= fcMax;
+}
+function makeAcia(frame) {
+  return {
+    frame: frame, rdrf: false, ovrn: false, lost: false, rxie: true,
+    rxLeft: 0, rxActive: false, rxQueue: [], lostCount: 0
+  };
+}
+function irqAsserted(a) {
+  return a.rxie && (a.rdrf || a.ovrn);
+}
+function readData(a) {
+  if (a.lost && !a.ovrn) {
+    a.ovrn = true;
+    a.lost = false;
+    a.rdrf = true;
+  } else {
+    a.rdrf = false;
+    a.ovrn = false;
+    a.lost = false;
+  }
+}
+function tick(a, cycles) {
+  var left = cycles;
+  while (left > 0) {
+    if (!a.rxActive && a.rxQueue.length) {
+      a.rxActive = true;
+      a.rxQueue.shift();
+      a.rxLeft = a.frame;
+    }
+    if (!a.rxActive) break;
+    var step = Math.min(left, a.rxLeft);
+    left -= step;
+    a.rxLeft -= step;
+    if (a.rxLeft === 0) {
+      a.rxActive = false;
+      if (a.rdrf || a.lost || a.ovrn) {
+        a.lost = true;
+        a.lostCount += 1;
+      } else {
+        a.rdrf = true;
+      }
+    }
+  }
+}
+function simulate(frame, count, masked) {
+  var a = makeAcia(frame);
+  var i;
+  for (i = 0; i < count; i++) a.rxQueue.push(0x41);
+  var I = masked;
+  var phase = "idle";
+  var svcMark = 0;
+  var cycles = 0;
+  var samples = [];
+  var head = 0;
+  var tail = 0;
+  var soft = 0;
+  var guard = 0;
+  function finishSvc() {
+    samples.push(cycles - svcMark);
+    phase = "idle";
+    I = false;
+  }
+  while (guard < 20000000) {
+    guard += 1;
+    var wireBusy = a.rxQueue.length || a.rxActive;
+    var cpuBusy = phase !== "idle" || (!masked && (a.rdrf || irqAsserted(a)));
+    if (!wireBusy && !cpuBusy) break;
+    if (phase === "idle" && irqAsserted(a) && !I) {
+      svcMark = cycles;
+      cycles += 18;
+      tick(a, 18);
+      I = true;
+      phase = "lda-st";
+      continue;
+    }
+    var n = 3;
+    if (phase === "idle") n = 3;
+    else if (phase === "lda-st") { n = 5; phase = "bita1"; }
+    else if (phase === "bita1") { n = 2; phase = "bne"; }
+    else if (phase === "bne") { n = 3; phase = a.rdrf ? "lda-dt" : "rti"; }
+    else if (phase === "lda-dt") { readData(a); n = 5; phase = "sta-tmp"; }
+    else if (phase === "sta-tmp") { n = 5; phase = "lda-st2"; }
+    else if (phase === "lda-st2") { n = 5; phase = "bita2"; }
+    else if (phase === "bita2") { n = 2; phase = "beq-ov"; }
+    else if (phase === "beq-ov") { n = 3; phase = a.ovrn ? "ov-ldx" : "ldb-tail"; }
+    else if (phase === "ov-ldx") { n = 6; phase = "ov-leax"; }
+    else if (phase === "ov-leax") { n = 5; phase = "ov-stx"; }
+    else if (phase === "ov-stx") { n = 6; phase = "ov-read"; }
+    else if (phase === "ov-read") { readData(a); n = 5; phase = "ldb-tail"; }
+    else if (phase === "ldb-tail") { n = 5; phase = "incb"; }
+    else if (phase === "incb") { n = 2; phase = "cmpb"; }
+    else if (phase === "cmpb") { n = 5; phase = "beq-full"; }
+    else if (phase === "beq-full") { n = 3; phase = ((tail + 1) & 255) === head ? "soft-ldx" : "stb-tmp"; }
+    else if (phase === "stb-tmp") { n = 5; phase = "clra"; }
+    else if (phase === "clra") { n = 2; phase = "ldb2"; }
+    else if (phase === "ldb2") { n = 5; phase = "ldx-imm"; }
+    else if (phase === "ldx-imm") { n = 3; phase = "leax-d"; }
+    else if (phase === "leax-d") { n = 8; phase = "lda-tmp"; }
+    else if (phase === "lda-tmp") { n = 5; phase = "sta-x"; }
+    else if (phase === "sta-x") { n = 4; phase = "ldb3"; }
+    else if (phase === "ldb3") { n = 5; phase = "stb-tail"; }
+    else if (phase === "stb-tail") { tail = (tail + 1) & 255; n = 5; phase = "rti"; }
+    else if (phase === "soft-ldx") { n = 6; phase = "soft-leax"; }
+    else if (phase === "soft-leax") { n = 5; phase = "soft-stx"; }
+    else if (phase === "soft-stx") { soft += 1; n = 6; phase = "rti"; }
+    else if (phase === "rti") {
+      n = 15;
+      cycles += n;
+      tick(a, n);
+      finishSvc();
+      continue;
+    }
+    cycles += n;
+    tick(a, n);
+  }
+  if (guard >= 20000000) throw new Error("limit");
+  var store = null;
+  var softSvc = null;
+  for (i = 0; i < samples.length; i++) {
+    if (store === null && samples[i] >= 100) store = samples[i];
+    softSvc = samples[i];
+  }
+  return {
+    lost: a.lostCount,
+    soft: soft,
+    held: (tail - head) & 255,
+    svcStore: store,
+    svcSoft: softSvc,
+    samples: samples.length
+  };
+}
+function shortestEven(from, to, count) {
+  var frame;
+  for (frame = from; frame <= to; frame += 2) {
+    if (simulate(frame, count, false).lost === 0) return frame;
+  }
+  return null;
+}
+</script>
+<script>
+(function () {
+  var slider = document.getElementById("frame");
+  var bits = document.getElementById("bits");
+  var svc = document.getElementById("svc");
+  var verdict = document.getElementById("verdict");
+  var figures = document.getElementById("figures");
+  var limit = document.getElementById("limit");
+  var frameLabel = document.getElementById("frame-label");
+  var nf = new Intl.NumberFormat("cs-CZ");
+  var byteA = 0x41;
+  var labels = ["start"];
+  var b;
+  for (b = 0; b < 8; b++) labels.push("bit " + b);
+  labels.push("stop");
+  var minEven = shortestEven(96, 320, 40);
+
+  function scenario() {
+    var chosen = document.querySelector("input[name=scenario]:checked");
+    return chosen ? chosen.value : "serve";
+  }
+  function cell(bitIndex) {
+    var el = document.createElement("div");
+    el.className = "bit";
+    var name = document.createElement("span");
+    name.textContent = labels[bitIndex];
+    var value = document.createElement("b");
+    if (bitIndex === 0) value.textContent = "0";
+    else if (bitIndex === 9) value.textContent = "1";
+    else value.textContent = String((byteA >> (bitIndex - 1)) & 1);
+    el.appendChild(name);
+    el.appendChild(value);
+    return el;
+  }
+  function row(term, text, kind) {
+    var dt = document.createElement("dt");
+    dt.textContent = term;
+    var dd = document.createElement("dd");
+    dd.textContent = text;
+    if (kind) dd.className = kind;
+    figures.appendChild(dt);
+    figures.appendChild(dd);
+  }
+  function paint() {
+    var frame = Number(slider.value);
+    var baud = baudOf(frame);
+    var clock = clockOf(frame);
+    var masked = scenario() === "mask";
+    var run = simulate(frame, masked ? 50 : 300, masked);
+    frameLabel.textContent = nf.format(frame) + " taktů, " + nf.format(baud) + " Bd";
+    slider.setAttribute("aria-valuetext", frameLabel.textContent);
+    bits.replaceChildren();
+    var i;
+    for (i = 0; i < 10; i++) bits.appendChild(cell(i));
+    var width = (120 / frame) * 100;
+    svc.style.width = width + "%";
+    svc.classList.toggle("idle", masked);
+    var plain = legal(baud, FC_PLAIN);
+    var a50 = legal(baud, FC_A50);
+    var b50 = legal(baud, FC_B50);
+    var sentence;
+    if (masked) {
+      sentence = "Přerušení je zakázané. Z " + nf.format(50) + " znaků jich hardware ztratil " + nf.format(run.lost) + ". Programový čítač zůstal na " + nf.format(run.soft) + ", do kruhu se neuložilo nic.";
+    } else if (run.lost === 0) {
+      sentence = "Obsluha běží. Z 300 znaků hardware neztratil žádný. V kruhu jich zůstalo " + nf.format(run.held) + ", program jich zahodil " + nf.format(run.soft) + ".";
+    } else {
+      sentence = "Obsluha běží, ale hardware ztratil " + nf.format(run.lost) + " znaků z 300. V kruhu jich zůstalo " + nf.format(run.held) + ".";
+    }
+    verdict.textContent = sentence;
+    figures.replaceChildren();
+    row("Modulační rychlost", nf.format(baud) + " Bd");
+    row("Hodiny sériového obvodu", nf.format(clock) + " Hz");
+    row("MC6850, mez 0,8 MHz", plain ? "ve specifikaci" : "mimo specifikaci", plain ? "ok" : "bad");
+    row("MC68A50, mez 1 MHz", a50 ? "ve specifikaci" : "mimo specifikaci", a50 ? "ok" : "bad");
+    row("MC68B50, mez 1,5 MHz", b50 ? "ve specifikaci" : "mimo specifikaci", b50 ? "ok" : "bad");
+    row("Ztráta v hardware", nf.format(run.lost) + (masked ? " z 50" : " z 300"));
+    row("Zahodil program", nf.format(run.soft));
+    row("V kruhové paměti", nf.format(run.held));
+    if (!masked && run.svcStore) row("Takty obsluhy při uložení", nf.format(run.svcStore));
+    if (!masked && run.soft) row("Takty obsluhy při zahození", nf.format(run.svcSoft));
+    var us = (frame / E_HZ) * 1e6;
+    row("Doba jednoho znaku", us.toLocaleString("cs-CZ", { maximumFractionDigits: 1 }) + " µs");
+    limit.textContent = "Nejkratší sudá délka, při které model ze 40 znaků neztratí v hardware žádný, je " + nf.format(minEven) + " taktů, tedy " + nf.format(baudOf(minEven)) + " Bd. Katalogová mez to není.";
+  }
+  slider.addEventListener("input", paint);
+  document.querySelectorAll("input[name=scenario]").forEach(function (el) {
+    el.addEventListener("change", paint);
+  });
+  document.querySelectorAll(".preset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      slider.value = btn.getAttribute("data-frame");
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
+<script data-goatcounter="https://aixp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

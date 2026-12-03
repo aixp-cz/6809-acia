@@ -1,0 +1,17 @@
+{
+  "e_hz": 1843200,
+  "baud": 57600,
+  "acia_clk_hz": 921600,
+  "frame_cycles": 320,
+  "a50_fc_max": 1000000,
+  "b50_fc_max": 1500000,
+  "legal_57600_a50": true,
+  "legal_115200_b50": false,
+  "isr_store_cycles": 120,
+  "isr_soft_cycles": 95,
+  "hardware_lost_300": 0,
+  "software_drop_300": 45,
+  "ring_held": 255,
+  "min_frame_without_loss": 118,
+  "baud_if_frame_were_min": 156203
+}
